@@ -1,0 +1,67 @@
+.con1
+{
+    background-image: url('background.jpg');
+    margin-top: 0;
+    padding-top: 0;
+    height: 100vh;
+}
+.email_con
+{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+.error
+{
+    color: red;
+    margin-bottom: 5px;
+}
+.con1 span
+{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+.con1 span h2 {
+  width: 170px;
+  text-align: left;
+}
+.con1 span input
+{
+    width: 300px;
+    font-size: 20px;
+}
+.btn
+{
+    justify-self:center;
+    display: block;
+    border: none;
+    background-color: gray;
+    color: white;
+    font-size: 30px;
+    width: 350px;
+    border-radius: 6px;
+    text-decoration: none;
+}
+.btn:hover
+{
+    cursor: pointer;
+}
+.pass_con
+{
+    position: relative;
+}
+.eye1
+{
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    font-size: 20px;
+}
+.eye1:hover
+{
+    cursor: pointer;
+}

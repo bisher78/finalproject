@@ -1,0 +1,40 @@
+.main2 {
+  background-image: url("background.jpg");
+  margin-top: 0;
+  padding-top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.error_auth
+{
+    color: red;
+     margin-top: 10px;
+}
+.con2
+{
+    width: 500px;
+    height: 220px;
+    background-color: ghostwhite;
+    border-radius: 6px;
+}
+.au
+{
+    font-size: 25px;
+    width: 400px;
+}
+.btnmain
+{
+    border-radius: 6px;
+    justify-content: center;
+    align-items: center;
+    justify-self: center;
+    display: flex;
+    height: 40px;
+    width: 100px;
+    text-decoration: none;
+    color: black;
+    margin-top: 15px;
+    background-color: gray;
+}
