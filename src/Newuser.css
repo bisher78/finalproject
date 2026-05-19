@@ -1,10 +1,95 @@
-.con1
-{
-    background-image: url('background.jpg');
-    margin-top: 0;
-    padding-top: 0;
-    height: 100vh;
+.no-spinner::-webkit-inner-spin-button,
+.no-spinner::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
+
+.password-strength {
+  margin-top: 8px;
+  direction: rtl;
+}
+
+.strength-bars {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.strength-bar {
+  height: 4px;
+  flex: 1;
+  background-color: #e0e0e0;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+}
+
+.strength-bar.active {
+  background-color: #ccc;
+}
+
+.strength-bar.weak.active {
+  background-color: #ff4d4d;
+}
+
+.strength-bar.medium.active {
+  background-color: #ffaa00;
+}
+
+.strength-bar.strong.active {
+  background-color: #4caf50;
+}
+
+.strength-text {
+  font-size: 12px;
+  margin: 5px 0 0 0;
+}
+
+.strength-text.weak {
+  color: #ff4d4d;
+}
+
+.strength-text.medium {
+  color: #ffaa00;
+}
+
+.strength-text.strong {
+  color: #4caf50;
+}
+
+.pass::placeholder
+{
+    -webkit-text-security: disc;
+    text-align:right;
+    direction: rtl;
+}
+
+.pass_con
+{
+    position: relative;
+}
+
+.names
+{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
+
+.all
+{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.no-spinner {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 .email_con
 {
     display: flex;
@@ -12,10 +97,13 @@
     align-items: center;
     justify-content: center;
 }
+
 .error
 {
-    color: red;
-    margin-bottom: 5px;
+    color: rgb(255, 85, 85);
+    position: relative;
+    left: 90px;
+    bottom: 10px;
 }
 .con1 span
 {
@@ -24,22 +112,52 @@
     align-items: center;
     gap: 10px;
 }
+
+.all input
+{
+  width: 300px;
+    font-size: 20px;  
+}
+
+.con1 input::placeholder {
+  text-align: right;
+  direction: rtl;
+}
+
 .con1 span h2 {
   width: 170px;
   text-align: left;
 }
+
 .con1 span input
 {
     width: 300px;
     font-size: 20px;
 }
+
+.btn:hover
+{
+    background-color: #ffc87b;
+}
+
+.main4
+{
+     display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+::selection {
+  background-color: #FFB7C5;
+}
+
 .btn
 {
     justify-self:center;
     display: block;
     border: none;
-    background-color: gray;
-    color: white;
+    background-color: #ffc547;
+    color: black;
     font-size: 30px;
     width: 350px;
     border-radius: 6px;
@@ -49,15 +167,104 @@
 {
     cursor: pointer;
 }
-.pass_con
+
+.main8 div
 {
-    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
 }
+
+.pass {
+    text-align: right;
+    direction: ltr;
+}
+
+input
+{
+    width: 200px;
+}
+
+.pass[type="password"] {
+    -webkit-text-security: disc;
+}
+
+.lumina
+{
+    min-height: 100vh;
+    width: 100vw;
+    background-color: #ffdbe1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.links
+{
+ text-decoration: none;
+}
+
+.main8
+{
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+}
+
+.main8 a
+{
+    color: gray;
+text-decoration-color: #ffc87b;
+}
+
+.main8 p
+{
+    color: gray;
+    font-size: 14px;
+}
+
+.main8 a:hover
+{
+    cursor: pointer;
+    color: black;
+}
+
+.main8
+{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+   gap: 20px;
+}
+
+.main9
+{
+    gap: 5px;
+    background-color: white;
+    display: flex;
+    flex-direction: row;
+    min-height: 100vh;
+}
+
+.con1
+{
+     display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    min-height: 100vh; /* تغيير من height:110vh إلى min-height:100vh */
+    background-color: #ffdbe1;
+    flex: 1; /* لإضافة مساحة مرنة */
+    padding: 40px 20px;
+}
+
 .eye1
 {
     position: absolute;
     top: 50%;
-    right: 10px;
+    left: 10px;
+    right: auto;
     transform: translateY(-50%);
     font-size: 20px;
 }

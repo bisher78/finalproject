@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+import { enUS, arSA } from 'date-fns/locale';
 import "./SalonPages.css";
 
 const PAGE_CONTENT = {
@@ -695,7 +698,6 @@ const GALLERY_EXPERIENCES = [
     },
   },
 ];
-
 const FAQ_ITEMS = [
   {
     question: { ar: "كيف أحجز موعداً؟", en: "How do I book an appointment?" },
@@ -742,205 +744,6 @@ const FAQ_ITEMS = [
     },
   },
 ];
-
-const ASSISTANT_PROMPTS = {
-  ar: [
-    "ما الخدمة المناسبة لبشرتي؟",
-    "كم يستغرق موعد الأظافر؟",
-    "هل لديكم مواعيد اليوم؟",
-    "أين موقع الصالون؟",
-  ],
-  en: [
-    "Which service is best for my skin?",
-    "How long does a nail appointment take?",
-    "Do you have openings today?",
-    "Where is the salon located?",
-  ],
-};
-
-const ASSISTANT_KB = [
-  {
-    keywords: ["موعد", "حجز", "appointment", "book", "booking", "schedule"],
-    response: {
-      ar: "يمكنك الحجز من صفحة المواعيد، ثم اختيار الخدمة والتاريخ والوقت المناسبين لك.",
-      en: "You can book from the appointments page, then choose the service, date, and time that suit you.",
-    },
-  },
-  {
-    keywords: ["سعر", "price", "cost", "تكلفة"],
-    response: {
-      ar: "الأسعار تختلف حسب الخدمة والمدة. إذا أخبرتني بالخدمة أستطيع أن أوجهك لما يناسبك.",
-      en: "Prices depend on the service and duration. If you tell me the service, I can guide you to the right option.",
-    },
-  },
-  {
-    keywords: ["بشرة", "skin", "facial", "جلد"],
-    response: {
-      ar: "للعناية بالبشرة نبدأ بتقييم بسيط ثم نقترح جلسة مناسبة مثل الترطيب أو النضارة أو العلاج المخصص.",
-      en: "For skincare, we start with a quick assessment and then suggest a suitable session such as hydration, radiance, or a customized treatment.",
-    },
-  },
-  {
-    keywords: ["شعر", "hair", "styling", "تصفيف"],
-    response: {
-      ar: "خدمات الشعر تشمل التصفيف والإطلالة النهائية والتنسيق مع الموعد المناسب لوقتِك.",
-      en: "Hair services include styling, the final look, and scheduling that matches your preferred time.",
-    },
-  },
-  {
-    keywords: ["أظافر", "nail", "manicure", "pedicure"],
-    response: {
-      ar: "قسم الأظافر مناسب لتجميل الأظافر والعناية بها مع خيارات بسيطة أو أكثر تفصيلاً.",
-      en: "The nails section is ideal for nail beauty and care, with simple or more detailed options.",
-    },
-  },
-  {
-    keywords: ["موقع", "location", "address", "أين", "فين"],
-    response: {
-      ar: "يمكنك فتح صفحة المواقع لمعرفة الفرع ومعلومات الوصول السريعة.",
-      en: "You can open the locations page to see the branch and quick access details.",
-    },
-  },
-  {
-    keywords: ["دعم", "support", "help", "مساعدة"],
-    response: {
-      ar: "إذا احتجتِ مساعدة، افتحي صفحة الدعم وأرسلي الرسالة مباشرة، أو اسألي هنا عن أي خدمة.",
-      en: "If you need help, open the support page and send a message directly, or ask me about any service here.",
-    },
-  },
-];
-
-const SALON_AI_ENDPOINT =
-  process.env.REACT_APP_SALON_AI_ENDPOINT ||
-  "https://api.openai.com/v1/chat/completions";
-
-const SALON_AI_MODEL = process.env.REACT_APP_SALON_AI_MODEL || "gpt-4o-mini";
-
-const SALON_AI_API_KEY = process.env.REACT_APP_SALON_AI_API_KEY || "";
-
-const SALON_AI_USES_RESPONSES_API =
-  (process.env.REACT_APP_SALON_AI_API_FORMAT || "").toLowerCase() ===
-    "responses" || SALON_AI_ENDPOINT.includes("/responses");
-
-function getAssistantSystemPrompt(language) {
-  if (language === "en") {
-    return [
-      "You are Lumina's salon assistant.",
-      "Answer only about the salon's services, bookings, gallery, support, locations, and membership.",
-      "If a price, exact schedule, or policy is not provided, say you do not know instead of inventing it.",
-      "Keep responses concise, friendly, and practical.",
-      "Offer a follow-up suggestion or question when helpful.",
-    ].join(" ");
-  }
-
-  return [
-    "أنتِ المساعد الذكي لصالون لومينا.",
-    "أجيبي فقط عن خدمات الصالون والحجز والمعرض والدعم والمواقع والعضوية.",
-    "إذا لم تكن المعلومة مثل السعر أو الموعد أو السياسة متاحة، قولي ذلك ولا تختلقي إجابة.",
-    "اجعلي الردود مختصرة ولطيفة وعملية.",
-    "اقترحي سؤال متابعة أو خطوة تالية عند الحاجة.",
-  ].join(" ");
-}
-
-function formatConversationForAI(messages, language) {
-  const recentMessages = messages.slice(-8);
-
-  if (SALON_AI_USES_RESPONSES_API) {
-    return {
-      model: SALON_AI_MODEL,
-      input: [
-        {
-          role: "system",
-          content: [
-            { type: "input_text", text: getAssistantSystemPrompt(language) },
-          ],
-        },
-        ...recentMessages.map((message) => ({
-          role: message.role,
-          content: [{ type: "input_text", text: message.text }],
-        })),
-      ],
-    };
-  }
-
-  return {
-    model: SALON_AI_MODEL,
-    messages: [
-      {
-        role: "system",
-        content: getAssistantSystemPrompt(language),
-      },
-      ...recentMessages.map((message) => ({
-        role: message.role,
-        content: message.text,
-      })),
-    ],
-  };
-}
-
-async function requestSalonAIReply(messages, language) {
-  if (!SALON_AI_API_KEY) {
-    return null;
-  }
-
-  const response = await fetch(SALON_AI_ENDPOINT, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${SALON_AI_API_KEY}`,
-    },
-    body: JSON.stringify(formatConversationForAI(messages, language)),
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(errorText || "AI request failed");
-  }
-
-  const payload = await response.json();
-
-  if (SALON_AI_USES_RESPONSES_API) {
-    if (
-      typeof payload?.output_text === "string" &&
-      payload.output_text.trim()
-    ) {
-      return payload.output_text.trim();
-    }
-
-    const outputText = Array.isArray(payload?.output)
-      ? payload.output
-          .flatMap((item) => item?.content || [])
-          .map((item) => item?.text || "")
-          .join("")
-          .trim()
-      : "";
-
-    if (outputText) {
-      return outputText;
-    }
-  } else if (
-    typeof payload?.choices?.[0]?.message?.content === "string" &&
-    payload.choices[0].message.content.trim()
-  ) {
-    return payload.choices[0].message.content.trim();
-  }
-
-  return null;
-}
-
-function buildAssistantReply(question, language) {
-  const normalizedQuestion = question.toLowerCase();
-
-  for (const item of ASSISTANT_KB) {
-    if (item.keywords.some((keyword) => normalizedQuestion.includes(keyword))) {
-      return item.response[language];
-    }
-  }
-
-  return language === "en"
-    ? `I can help with services, prices, appointments, locations, support, and membership. Try one of the suggested questions below.`
-    : "أستطيع المساعدة في الخدمات والأسعار والمواعيد والموقع والدعم والعضوية. جربي أحد الأسئلة المقترحة أدناه.";
-}
 
 function getContinueTarget(slug) {
   if (slug === "gallery") {
@@ -1164,6 +967,7 @@ function BookingPage({ language, onBack }) {
                   {language === "en" ? "Full name" : "الاسم الكامل"}
                 </label>
                 <input
+                style={{ direction: language === "en" ? "ltr" : "rtl" }}
                   id="booking-name"
                   value={form.name}
                   onChange={(event) => updateField("name", event.target.value)}
@@ -1178,7 +982,7 @@ function BookingPage({ language, onBack }) {
                   id="booking-phone"
                   value={form.phone}
                   onChange={(event) => updateField("phone", event.target.value)}
-                  placeholder="05xxxxxxxx"
+                  placeholder="05ْxxxxxxx"
                 />
               </div>
               <div className="page-field">
@@ -1191,6 +995,7 @@ function BookingPage({ language, onBack }) {
                   onChange={(event) =>
                     updateField("service", event.target.value)
                   }
+                   style={{direction:language==="en"?"ltr":"rtl"}}
                 >
                   <option value="nails">
                     {language === "en" ? "Nails" : "الأظافر"}
@@ -1207,12 +1012,18 @@ function BookingPage({ language, onBack }) {
                 <label htmlFor="booking-date">
                   {language === "en" ? "Preferred date" : "التاريخ المفضل"}
                 </label>
-                <input
-                  id="booking-date"
-                  type="date"
-                  value={form.date}
-                  onChange={(event) => updateField("date", event.target.value)}
-                />
+                <DatePicker wrapperClassName={language === "en" ? "wrapper-ltr" : "wrapper-rtl"}  
+    id="booking-date"
+    selected={form.date ? new Date(form.date) : null}
+    onChange={(date) => {
+      const formattedDate = date ? date.toISOString().split('T')[0] : '';
+      updateField("date", formattedDate);
+    }}
+    dateFormat="yyyy/MM/dd"
+    locale={language === "en" ? enUS : arSA}
+    placeholderText={language === "en" ? "Select date" : "اختر التاريخ"}
+    className="form-control"
+  />
               </div>
             </div>
             <div className="page-field">
@@ -1389,69 +1200,9 @@ function AssistantPage({ language, onBack }) {
   const [inputValue, setInputValue] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [assistantError, setAssistantError] = useState("");
-  const [messages, setMessages] = useState([
-    {
-      role: "assistant",
-      text: SALON_AI_API_KEY
-        ? language === "en"
-          ? "Hello, I’m connected to the live AI assistant. Ask me anything about the salon, and I’ll answer using the configured model."
-          : "مرحباً، أنا متصلة بالمساعد الذكي المباشر. اسألي أي شيء عن الصالون وسأجيبك عبر النموذج المفعّل."
-        : language === "en"
-          ? "Hello, I can answer salon questions right now."
-          : "مرحباً، أستطيع الإجابة عن أسئلة الصالون الآن. "
-    },
-    {
-      role: "assistant",
-      text:
-        language === "en"
-          ? "Try one of the suggested questions or type your own question below."
-          : "جربي أحد الأسئلة المقترحة أو اكتبي سؤالك الخاص في الأسفل.",
-    },
-  ]);
-
-  async function sendQuestion(questionText) {
-    const trimmedQuestion = questionText.trim();
-    if (!trimmedQuestion || isSending) {
-      return;
-    }
-
-    const conversation = [...messages, { role: "user", text: trimmedQuestion }];
-
-    setMessages(conversation);
-    setInputValue("");
-    setAssistantError("");
-    setIsSending(true);
-
-    try {
-      const liveReply = await requestSalonAIReply(conversation, language);
-      const reply = liveReply || buildAssistantReply(trimmedQuestion, language);
-
-      setMessages((currentMessages) => [
-        ...currentMessages,
-        { role: "assistant", text: reply },
-      ]);
-    } catch (error) {
-      const fallbackReply = buildAssistantReply(trimmedQuestion, language);
-
-      setMessages((currentMessages) => [
-        ...currentMessages,
-        { role: "assistant", text: fallbackReply },
-      ]);
-      setAssistantError(
-        language === "en"
-          ? "The live AI service could not be reached, so the salon guide answered instead."
-          : "تعذر الوصول إلى خدمة الذكاء الحي، لذلك تمت الإجابة عبر دليل الصالون المحلي.",
-      );
-      // Preserve the original error for debugging in development tools.
-      console.error(error);
-    } finally {
-      setIsSending(false);
-    }
-  }
 
   function handleSubmit(event) {
     event.preventDefault();
-    sendQuestion(inputValue);
   }
 
   return (
@@ -1490,13 +1241,6 @@ function AssistantPage({ language, onBack }) {
             <div className="page-actions">
               <button
                 className="page-primary-button"
-                onClick={() =>
-                  sendQuestion(
-                    language === "en"
-                      ? "Which service is best for my skin?"
-                      : "ما الخدمة المناسبة لبشرتي؟",
-                  )
-                }
               >
                 {language === "en" ? "Try a suggestion" : "جربي اقتراحاً"}
               </button>
@@ -1513,19 +1257,6 @@ function AssistantPage({ language, onBack }) {
             <h2 className="page-summary-title">
               {language === "en" ? "You can ask about" : "يمكنك السؤال عن"}
             </h2>
-            <ul className="page-summary-list assistant-prompt-list">
-              {ASSISTANT_PROMPTS[language].map((prompt) => (
-                <li key={prompt}>
-                  <button
-                    type="button"
-                    className="page-link-button"
-                    onClick={() => sendQuestion(prompt)}
-                  >
-                    {prompt}
-                  </button>
-                </li>
-              ))}
-            </ul>
           </aside>
         </section>
 
@@ -1550,26 +1281,6 @@ function AssistantPage({ language, onBack }) {
               >
                 {language === "en" ? "Open FAQ" : "فتح الأسئلة"}
               </button>
-            </div>
-
-            <div className="assistant-message-list" aria-live="polite">
-              {messages.map((message, index) => (
-                <div
-                  key={`${message.role}-${index}`}
-                  className={`assistant-message assistant-message-${message.role}`}
-                >
-                  <span className="assistant-message-role">
-                    {message.role === "assistant"
-                      ? language === "en"
-                        ? "Lumina AI"
-                        : "ذكاء لومينا"
-                      : language === "en"
-                        ? "You"
-                        : "أنتِ"}
-                  </span>
-                  <p>{message.text}</p>
-                </div>
-              ))}
             </div>
 
             {assistantError && <p className="page-status">{assistantError}</p>}
@@ -1608,6 +1319,69 @@ function AssistantPage({ language, onBack }) {
 
 function ReviewsPage({ language, onBack }) {
   const navigate = useNavigate();
+  const STORAGE_KEY = "lumina_experiences";
+  const [experiences, setExperiences] = useState(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : GALLERY_EXPERIENCES;
+    } catch (e) {
+      return GALLERY_EXPERIENCES;
+    }
+  });
+
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newExperience, setNewExperience] = useState({
+    name: "",
+    service: "",
+    date: "",
+    rating: 5,
+    quote: "",
+  });
+  const [status, setStatus] = useState("");
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(experiences));
+    } catch (e) {
+      // ignore storage errors
+    }
+  }, [experiences]);
+
+  function updateNewExperience(field, value) {
+    setNewExperience(prev => ({ ...prev, [field]: value }));
+    setStatus("");
+  }
+
+  function handleAddExperience(event) {
+    event.preventDefault();
+    
+    if (!newExperience.name.trim() || !newExperience.quote.trim()) {
+      setStatus(language === "en" 
+        ? "Please enter your name and review text." 
+        : "الرجاء إدخال اسمك ونص التقييم.");
+      return;
+    }
+
+    const currentDate = new Date();
+    const formattedDate = language === "en" 
+      ? currentDate.toLocaleDateString("en-US", { year: 'numeric', month: 'long' })
+      : currentDate.toLocaleDateString("ar-SA", { year: 'numeric', month: 'long' });
+
+    const newEntry = {
+      name: { ar: newExperience.name, en: newExperience.name },
+      service: { ar: newExperience.service || "غير محدد", en: newExperience.service || "Unspecified" },
+      date: { ar: newExperience.date || formattedDate, en: newExperience.date || formattedDate },
+      rating: Number(newExperience.rating),
+      quote: { ar: newExperience.quote, en: newExperience.quote },
+    };
+
+    setExperiences(prev => [newEntry, ...prev]);
+    setNewExperience({ name: "", service: "", date: "", rating: 5, quote: "" });
+    setShowAddForm(false);
+    setStatus(language === "en" ? "Thank you! Your review has been added." : "شكراً! تم إضافة تقييمك.");
+    
+    setTimeout(() => setStatus(""), 3000);
+  }
 
   return (
     <div className="page-shell">
@@ -1616,7 +1390,7 @@ function ReviewsPage({ language, onBack }) {
           <div className="page-brand">LUMINA</div>
           <div className="page-top-actions">
             <button className="page-chip-button" onClick={onBack}>
-              {language === "en" ? "Back to Home" : "العودة للرئيسية"}
+              {language === "en" ? "Back to Gallery" : "العودة للمعرض"}
             </button>
             <button
               className="page-primary-button"
@@ -1651,9 +1425,11 @@ function ReviewsPage({ language, onBack }) {
               </button>
               <button
                 className="page-secondary-button"
-                onClick={() => navigate("/page/assistant")}
+                onClick={() => setShowAddForm(!showAddForm)}
               >
-                {language === "en" ? "Ask AI" : "اسألي الذكاء"}
+                {showAddForm 
+                  ? (language === "en" ? "Cancel" : "إلغاء") 
+                  : (language === "en" ? "+ Add Your Review" : "+ أضيفي تقييمك")}
               </button>
             </div>
           </div>
@@ -1679,10 +1455,85 @@ function ReviewsPage({ language, onBack }) {
           </aside>
         </section>
 
+        {/* نموذج إضافة تقييم جديد */}
+        {showAddForm && (
+          <div className="add-review-form-container" style={{ padding: "0 24px 24px" }}>
+            <div className="add-review-card" style={{
+              background: "#ffffff",
+              border: "1px solid rgba(200, 188, 186, 0.35)",
+              borderRadius: "24px",
+              padding: "24px",
+            }}>
+              <h3 style={{ margin: "0 0 16px", color: "#262626" }}>
+                {language === "en" ? "Share Your Experience" : "شاركينا تجربتك"}
+              </h3>
+              <form onSubmit={handleAddExperience}>
+                <div className="page-form-grid">
+                  <div className="page-field">
+                    <label>{language === "en" ? "Your Name" : "اسمك"}</label>
+                    <input
+                      value={newExperience.name}
+                      onChange={(e) => updateNewExperience("name", e.target.value)}
+                      placeholder={language === "en" ? "Enter your name" : "أدخل اسمك"}
+                      required
+                    />
+                  </div>
+                  <div className="page-field">
+                    <label>{language === "en" ? "Service Received" : "الخدمة التي حصلت عليها"}</label>
+                    <input
+                      value={newExperience.service}
+                      onChange={(e) => updateNewExperience("service", e.target.value)}
+                      placeholder={language === "en" ? "e.g., Nails, Skin, Hair" : "مثال: أظافر، بشرة، شعر"}
+                    />
+                  </div>
+                </div>
+                <div className="page-field">
+                  <label>{language === "en" ? "Rating" : "التقييم"}</label>
+                  <select
+                    value={newExperience.rating}
+                    onChange={(e) => updateNewExperience("rating", e.target.value)}
+                    style={{ width: "auto" }}
+                  >
+                    {[5, 4, 3, 2, 1].map(num => (
+                      <option key={num} value={num}>
+                        {"★".repeat(num)}{"☆".repeat(5 - num)} ({num}/5)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="page-field">
+                  <label>{language === "en" ? "Your Review" : "تقييمك"}</label>
+                  <textarea
+                    value={newExperience.quote}
+                    onChange={(e) => updateNewExperience("quote", e.target.value)}
+                    placeholder={language === "en" 
+                      ? "Write about your experience at Lumina..." 
+                      : "اكتبي عن تجربتك في لومينا..."}
+                    rows={4}
+                    required
+                  />
+                </div>
+                <div style={{ display: "flex", gap: "12px", marginTop: "16px" }}>
+                  <button type="submit" className="page-primary-button">
+                    {language === "en" ? "Submit Review" : "إرسال التقييم"}
+                  </button>
+                  <button 
+                    type="button" 
+                    className="page-secondary-button"
+                    onClick={() => setShowAddForm(false)}
+                  >
+                    {language === "en" ? "Cancel" : "إلغاء"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
         <section className="reviews-grid">
-          {GALLERY_EXPERIENCES.map((experience) => (
+          {experiences.map((experience, idx) => (
             <article
-              key={experience.name[language]}
+              key={idx}
               className="review-story-card"
             >
               <div className="review-story-top">
@@ -1696,7 +1547,7 @@ function ReviewsPage({ language, onBack }) {
                 </div>
                 <div className="review-stars">
                   {Array.from({ length: experience.rating }).map((_, index) => (
-                    <span key={index}>★</span>
+                    <span key={index} style={{ color: "yellow" }}>★</span>
                   ))}
                 </div>
               </div>
@@ -1706,6 +1557,12 @@ function ReviewsPage({ language, onBack }) {
             </article>
           ))}
         </section>
+
+        {status && (
+          <div className="page-status" style={{ margin: "0 24px 24px" }}>
+            {status}
+          </div>
+        )}
 
         <div className="page-footer">
           {language === "en"
@@ -1892,7 +1749,6 @@ export default function SalonPage() {
       </div>
     );
   }
-
   return (
     <SalonPageShell
       language={language}

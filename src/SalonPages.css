@@ -16,6 +16,21 @@
   box-sizing: border-box;
 }
 
+.wrapper-rtl .react-datepicker__input-container input {
+  direction: rtl;
+  text-align: right;
+}
+
+.wrapper-ltr .react-datepicker__input-container input {
+  direction: ltr;
+  text-align: left;
+}
+
+::selection {
+  background-color: #FFB7C5;
+}
+
+
 .page-panel {
   max-width: 1240px;
   margin: 0 auto;

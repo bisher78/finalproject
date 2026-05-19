@@ -29,9 +29,24 @@ export default function Newuser() {
   let [password, setpassword] = useState("");
   let [pass, setpass] = useState(false);
   let [passerror, setpasserror] = useState("");
+  let [passwordStrength, setPasswordStrength] = useState(0);
+  let [age, setAge] = useState("");
   const { signOut } = useClerk();
   const { isLoaded, signUp } = useSignUp();
   const navigate = useNavigate();
+  function checkPasswordStrength(pwd) {
+  let strength = 0;
+  
+  if (pwd.length >= 6) strength++;
+  if (pwd.length >= 10) strength++;
+  if (/[A-Z]/.test(pwd)) strength++;
+  if (/[0-9]/.test(pwd)) strength++;
+  if (/[^A-Za-z0-9]/.test(pwd)) strength++;
+
+  if (strength <= 2) return 0;      
+  if (strength <= 4) return 1;    
+  return 2;                          
+}
   function clickpass() {
     if (pass === false) {
       setpass(true);
@@ -103,98 +118,103 @@ export default function Newuser() {
       alert("فشل إنشاء الحساب: " + (err.errors?.[0]?.message || "حدث خطأ"));
     }
   }
-  function validatePassword(pwd) {
-    const hasUpperCase = /[A-Z]/.test(pwd);
-    const hasNumber = /[0-9]/.test(pwd);
-    const hasSpecialChar = /[!@#$%^&*(),.?"_:{}|<>]/.test(pwd);
-    const isValidLength = pwd.length >= 8;
-    if (pwd === "") {
-      setpasserror("");
-    } else if (!isValidLength)
-      setpasserror("كلمة السر يجب أن تكون 8 أحرف على الأقل");
-    else if (!hasUpperCase)
-      setpasserror("كلمة السر يجب أن تحتوي على حرف كبير واحد على الأقل (A-Z)");
-    else if (!hasNumber)
-      setpasserror("كلمة السر يجب أن تحتوي على رقم واحد على الأقل (0-9)");
-    else if (!hasSpecialChar)
-      setpasserror(
-        "كلمة السر يجب أن تحتوي على رمز خاص واحد على الأقل (!@#$%^&*)",
-      );
-    else {
-      setpasserror("");
-    }
-  }
-  function handlePasswordChange(pwd) {
-    setpassword(pwd);
-    validatePassword(pwd);
-  }
+
   return (
-    <div className="main1">
+    <div className="main4">
+<div className="main9">
       <div className="con1">
         <br></br>
-        <h1>create new account!</h1>
-        <span>
-          <h2>first name</h2>
+        <h1>انشاء حساب جديد</h1>
+        <p>مرحباً بكِ في ملاذ لومينا للجمال. يرجى إدخال تفاصيلكِ للانضمام.</p>
+        <div className="names">
+<span className="all">
+          <h2>الاسم الاول</h2>
           <input
             value={firstname}
             onChange={(e) => setfirstname(e.target.value)}
-            placeholder="first name"
+            placeholder="محمد الاحمد"
           />
         </span>
-        <span>
-          <h2>last name</h2>
-          <input
-            value={lastname}
-            onChange={(e) => setlastname(e.target.value)}
-            placeholder="last name"
-          />
-        </span>
-        <span>
-          <h2>user name</h2>
-          <input
-            value={username}
-            onChange={(e) => setusername(e.target.value)}
-            placeholder="user name"
-          />
-        </span>
-        <span>
+<span className="all">
           <h2>Email</h2>
           <input
             value={Email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="Email"
+            placeholder="user@gmail.com"
           />
         </span>
-        <span>
+        </div>
+        <div className="names">
+           <span className="all">
+<h2>العمر(+16)</h2>
+<input value={age} placeholder="25" onChange={(e) => setAge(e.target.value)} />
+        </span>       
+        <span className="all">
           <h2>phone number</h2>
           <input
+          className="no-spinner"
             type="number"
             value={phonenumber}
             onChange={(e) => setphonenumber(e.target.value)}
-            placeholder="phone number"
+            placeholder="099xxxxxxx"
           />
         </span>
-        <span>
+        </div>
+        <div className="all">
           <h2>password</h2>
           <div className="pass_con">
             <input
               className="pass"
-              type={pass ? "text" : "password"}
               value={password}
-              onChange={(e) => handlePasswordChange(e.target.value)}
-              placeholder="password"
+              onChange={(e) => {
+    setpassword(e.target.value);
+    setPasswordStrength(checkPasswordStrength(e.target.value));
+    if (e.target.value.length > 0 && e.target.value.length < 6) {
+      setpasserror("كلمة المرور يجب أن تكون 6 أحرف على الأقل");
+    } else {
+      setpasserror("");
+    }
+  }}
+              placeholder="........"
             />
             <span className="eye1" onClick={clickpass}>
               {pass ? <FaEye /> : <FaEyeSlash />}
             </span>
           </div>
-        </span>
+          {password && (
+  <div className="password-strength">
+    <div className="strength-bars">
+      <div className={`strength-bar ${passwordStrength >= 0 ? 'active' : ''} ${passwordStrength === 0 ? 'weak' : ''}`}></div>
+      <div className={`strength-bar ${passwordStrength >= 1 ? 'active' : ''} ${passwordStrength === 1 ? 'medium' : ''}`}></div>
+      <div className={`strength-bar ${passwordStrength >= 2 ? 'active' : ''} ${passwordStrength === 2 ? 'strong' : ''}`}></div>
+    </div>
+    <p className={`strength-text ${
+      passwordStrength === 0 ? 'weak' : passwordStrength === 1 ? 'medium' : 'strong'
+    }`}>
+      {passwordStrength === 0 && 'كلمة مرور ضعيفة'}
+      {passwordStrength === 1 && 'كلمة مرور متوسطة'}
+      {passwordStrength === 2 && 'كلمة مرور قوية'}
+    </p>
+  </div>
+)}
+        </div>
         <h3 className="error">{passerror}</h3>
         <br></br>
         <button onClick={clicksub} className="btn" disabled={!isLoaded}>
-submit
+استمرار
 </button>
+<span>
+<p className="p1">لديك حساب بالفعل؟ <a className="links" href="/">تسجيل الدخول</a></p>
+</span>
       </div>
+      <div className="lumina"><h1>Lumina</h1></div>
+            
     </div>
+<div className="main8">
+  <div>
+ <p>© 2024 Lumina Beauty Sanctuary. جميع الحقوق محفوظة.</p>
+  </div>
+</div>
+    </div> 
   );
 }

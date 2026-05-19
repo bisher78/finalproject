@@ -7,11 +7,12 @@
   align-items: center;
   justify-content: center;
 }
-.error_auth
-{
-    color: red;
-     margin-top: 10px;
+
+::selection {
+  background-color: #FFB7C5;
 }
+
+
 .con2
 {
     width: 500px;

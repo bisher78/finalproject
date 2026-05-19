@@ -1,0 +1,125 @@
+.forget-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #ffdbe1 0%, #fff6f8 100%);
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.forget-card {
+  width: min(420px, 100%);
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 32px 28px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.forget-card h1,
+.reset-card h1 {
+  margin: 0;
+  text-align: center;
+  color: #b33f61;
+}
+
+.forget-card p,
+.reset-card p {
+  margin: 0;
+  text-align: center;
+  color: #666;
+  line-height: 1.6;
+}
+
+.forget-card input,
+.reset-card input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #d8c7cc;
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 16px;
+}
+
+.forget-card button,
+.reset-card button {
+  border: none;
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 18px;
+  background: #ffb7c5;
+  color: #2d1b21;
+  cursor: pointer;
+}
+
+.forget-card button:disabled,
+.reset-card button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.forget-link {
+  text-align: center;
+  text-decoration: none;
+  color: #b33f61;
+  font-weight: 600;
+}
+
+.status-message {
+  margin: 0;
+  text-align: center;
+  color: #2f6f3e;
+}
+
+.error-message {
+  margin: 0;
+  text-align: center;
+  color: #c1121f;
+}
+
+.reset-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #ffe8ee 0%, #fffdfd 100%);
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.reset-card {
+  width: min(480px, 100%);
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 32px 28px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.password-row {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.password-row .password-box {
+  position: relative;
+}
+
+.password-row .password-box input {
+  padding-left: 44px;
+}
+
+.password-row .eye {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  font-size: 18px;
+}

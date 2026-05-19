@@ -1,9 +1,45 @@
+/* reset عام */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+div,
+section,
+header,
+main {
+  margin-top: 0;
+}
+
 .img2 
 {
   width: 270px;
   height: 270px;
   mix-blend-mode: multiply;
 }
+
+::selection {
+  background-color: #FFB7C5;
+}
+
+.con h1
+{
+  color: violet;
+  font-size: 100px;
+  font-weight: bold;
+}
+
 .con
  {
   background-image: url("background.jpg");
@@ -50,10 +86,12 @@
 .check 
 {
   height: 20px;
+  margin-left: 50px;
 }
 .remember-text {
-  font-size: 25px;
+  font-size: 15px;
   white-space: nowrap;
+  margin-right: 110px;
 }
 .submit
  {
@@ -81,6 +119,20 @@
   position: relative;
   width: 300px;
 }
+
+.forget
+{
+  position: relative;
+  left: -50px;
+  white-space: nowrap;
+}
+
+.forget:hover
+{
+  color: blue;
+  cursor: pointer;
+}
+
 .eye 
 {
   position: absolute;

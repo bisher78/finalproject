@@ -4,7 +4,6 @@ import { IoMdSearch, IoMdStar } from "react-icons/io";
 import { MdLanguage } from "react-icons/md";
 import { CiHome, CiStar, CiUser, CiLocationOn, CiMail } from "react-icons/ci";
 import { SlCalender } from "react-icons/sl";
-import { FaRobot } from "react-icons/fa";
 import { FaDownload } from "react-icons/fa6";
 import { MdOutlineSupportAgent, MdOutlineMovie } from "react-icons/md";
 import { IoEarthSharp, IoCallOutline } from "react-icons/io5";
@@ -132,24 +131,7 @@ export default function MainWeb() {
               {language === "en" ? "Membership" : "العضوية"}
             </span>
           </li>
-          <li
-            className="nav-item"
-            onClick={() => goTo(sectionPages.assistant)}
-            onKeyDown={(event) =>
-              handleKeyNavigation(event, sectionPages.assistant)
-            }
-            role="button"
-            tabIndex={0}
-          >
-            <span className="material-symbols-outlined">
-              <FaRobot />
-            </span>
-            <span className="nav-text">
-              {language === "en" ? "AI Assistant" : "المساعد الذكي"}
-            </span>
-          </li>
         </ul>
-
         <div className="sidebar-bottom">
           <span
             className="bottom-link"
@@ -402,7 +384,6 @@ export default function MainWeb() {
               </div>
               <h3
                 className="experts-link"
-                onClick={() => goTo(sectionPages.team)}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(event) =>
@@ -629,14 +610,14 @@ export default function MainWeb() {
                     <CiLocationOn />
                   </span>
                   {language === "en"
-                    ? "Tahlia Street, Riyadh, Saudi Arabia"
-                    : "شارع التحلية، الرياض، المملكة العربية السعودية"}
+                    ? "Syria, Damascus, Baghdad Street"
+                    : "سوريا,دمشق,شارع بغداد"}
                 </li>
                 <li className="contact-item">
                   <span className="material-symbols-outlined">
                     <IoCallOutline />
                   </span>
-                  +966 11 000 0000
+                  +0993367928
                 </li>
                 <li className="contact-item">
                   <span className="material-symbols-outlined">
@@ -728,10 +709,6 @@ export default function MainWeb() {
           </div>
         </footer>
       </main>
-
-      <button className="fab-button">
-        <span className="material-symbols-outlined">calendar_add_on</span>
-      </button>
     </div>
-  );
+  )
 }

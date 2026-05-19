@@ -152,6 +152,10 @@ function upsertUser(cleanEmail, cleanPassword) {
   }
 }
 
+function forget() {
+ navigate("/forget");
+}
+
   async function deleteUser(emailToDelete) {
     if (!emailToDelete) return;
 
@@ -191,9 +195,7 @@ function upsertUser(cleanEmail, cleanPassword) {
   return (
     <div className="main">
       <div className="con">
-        <div className="imgcon2">
-          <img className="img2" src="woman.png" alt="" />
-        </div>
+<h1>lumina</h1>
 
         <label className="login">LogIn</label>
 
@@ -229,6 +231,7 @@ function upsertUser(cleanEmail, cleanPassword) {
               onChange={(e) => setRememberMe(e.target.checked)}
             />
             <span className="remember-text">Remember me</span>
+            <p onClick={forget} className="forget">forget password?</p>
           </div>
           </div>
           {error && (
